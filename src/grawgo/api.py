@@ -1,8 +1,23 @@
+from datetime import datetime
 from logging import info
 from typing import Any
 from urllib.parse import urlparse
 
 from requests import Response, get, post
+
+
+def _iso8601(name: str, value: datetime) -> str:
+    """Serialize a timezone-aware datetime as ISO 8601 with its UTC offset.
+
+    The API rejects times without an offset, so a naive datetime raises ValueError
+    instead of being guessed as UTC or local time.
+    """
+    if value.utcoffset() is None:
+        raise ValueError(
+            f"{name} must be timezone-aware, e.g. datetime.now(timezone.utc)"
+        )
+
+    return value.isoformat()
 
 
 class Api:
@@ -127,41 +142,74 @@ class Api:
         sonde_serial: str,
         set_frequency: float,
         sonde_firmware_version: str,
+        *,
+        launch: datetime | None = None,
+        occurred_at: datetime | None = None,
     ) -> Response:
-        return self.post(
-            path="flight",
-            json={
-                "station_id": station_id,
-                "status": status,
-                "sonde_serial": sonde_serial,
-                "set_frequency": set_frequency,
-                "sonde_firmware_version": sonde_firmware_version,
-            },
+        json: dict[str, Any] = {
+            "station_id": station_id,
+            "status": status,
+            "sonde_serial": sonde_serial,
+            "set_frequency": set_frequency,
+            "sonde_firmware_version": sonde_firmware_version,
+        }
+        if launch is not None:
+            json["launch"] = _iso8601(name="launch", value=launch)
+        if occurred_at is not None:
+            json["occurred_at"] = _iso8601(name="occurred_at", value=occurred_at)
+
+        return self.post(path="flight", json=json)
+
+    def update_flight_status(
+        self,
+        flight_id: int,
+        status: str,
+        *,
+        occurred_at: datetime | None = None,
+    ) -> Response:
+        json: dict[str, Any] = {
+            "id": flight_id,
+            "status": status,
+        }
+        if occurred_at is not None:
+            json["occurred_at"] = _iso8601(name="occurred_at", value=occurred_at)
+
+        return self.post(path="flight/updateStatus", json=json)
+
+    def ascend_flight(
+        self, flight_id: int, *, occurred_at: datetime | None = None
+    ) -> Response:
+        return self.update_flight_status(
+            flight_id=flight_id, status="ascending", occurred_at=occurred_at
         )
 
-    def update_flight_status(self, flight_id: int, status: str) -> Response:
-        return self.post(
-            path="flight/updateStatus",
-            json={
-                "id": flight_id,
-                "status": status,
-            },
+    def descend_flight(
+        self, flight_id: int, *, occurred_at: datetime | None = None
+    ) -> Response:
+        return self.update_flight_status(
+            flight_id=flight_id, status="descending", occurred_at=occurred_at
         )
 
-    def ascend_flight(self, flight_id: int) -> Response:
-        return self.update_flight_status(flight_id=flight_id, status="ascending")
+    def finish_flight(
+        self, flight_id: int, *, occurred_at: datetime | None = None
+    ) -> Response:
+        return self.update_flight_status(
+            flight_id=flight_id, status="finished", occurred_at=occurred_at
+        )
 
-    def descend_flight(self, flight_id: int) -> Response:
-        return self.update_flight_status(flight_id=flight_id, status="descending")
+    def fail_flight(
+        self, flight_id: int, *, occurred_at: datetime | None = None
+    ) -> Response:
+        return self.update_flight_status(
+            flight_id=flight_id, status="failure", occurred_at=occurred_at
+        )
 
-    def finish_flight(self, flight_id: int) -> Response:
-        return self.update_flight_status(flight_id=flight_id, status="finished")
-
-    def fail_flight(self, flight_id: int) -> Response:
-        return self.update_flight_status(flight_id=flight_id, status="failure")
-
-    def close_flight(self, flight_id: int) -> Response:
-        return self.update_flight_status(flight_id=flight_id, status="closed")
+    def close_flight(
+        self, flight_id: int, *, occurred_at: datetime | None = None
+    ) -> Response:
+        return self.update_flight_status(
+            flight_id=flight_id, status="closed", occurred_at=occurred_at
+        )
 
     def create_measurement(
         self,
