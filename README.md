@@ -48,13 +48,16 @@ flight = api.create_flight(
     sonde_serial="123456",
     set_frequency=403.0,
     sonde_firmware_version="1.0",
-    occurred_at=datetime(2026, 12, 1, 11, 0, tzinfo=timezone.utc),  # flight created on the station
-    launch=datetime(2026, 12, 1, 11, 15, tzinfo=timezone.utc),  # sonde launched (optional)
+    # flight created on the station
+    occurred_at=datetime(2026, 12, 1, 11, 0, tzinfo=timezone.utc),
+    # sonde launched (optional)
+    launch=datetime(2026, 12, 1, 11, 15, tzinfo=timezone.utc),
 ).json()["data"]
 
 api.ascend_flight(
     flight_id=flight["id"],
-    occurred_at=datetime(2026, 12, 1, 11, 15, tzinfo=timezone.utc),  # also sets the flight's launch
+    # also sets the flight's launch
+    occurred_at=datetime(2026, 12, 1, 11, 15, tzinfo=timezone.utc),
 )
 ```
 
