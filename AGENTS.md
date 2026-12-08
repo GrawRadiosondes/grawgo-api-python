@@ -80,6 +80,9 @@ Auto-merge: on
 
 A ruleset on `main` requires one approving review (dismissed by a new push) and rebase merges, and
 only org admins can bypass it. So the review loop arms auto-merge when it requests the review.
+Mend's `renovate-approve` app approves the pull requests Renovate automerges (non-major updates,
+lock file maintenance, security fixes), and `ignoreTests` lets them merge without CI. Majors wait
+for the user's review.
 
 No workflow runs on pull requests (`publish.yml` only runs on tags), so a pull request is ready
 once `ruff format --check`, `mypy -p grawgo` and the live `uv run pytest` pass locally.
