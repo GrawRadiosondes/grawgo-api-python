@@ -18,7 +18,7 @@ def test_create_user(api_as_admin: Api, faker: Faker, role: str):
     assert (
         api_as_admin.create_user(
             faker.email(),
-            faker.password(),
+            faker.password(length=16),
             role,
             faker.name(),
         ).status_code
@@ -45,7 +45,7 @@ def test_create_station(api_as_admin: Api, faker: Faker, type: str):
 @pytest.mark.parametrize("type", ["selerys", "operated_fixed", "operated_mobile"])
 def test_attach_station_to_user(api_as_admin: Api, faker: Faker, role: str, type: str):
     username = faker.email()
-    password = faker.password()
+    password = faker.password(length=16)
     user = api_as_admin.create_user(username, password, role, faker.name()).json()
     user_api = Api(api_as_admin.base_url, username, password)
 
