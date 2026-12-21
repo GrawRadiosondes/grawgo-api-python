@@ -21,9 +21,9 @@ dependencies = [
 [dependency-groups]
 "dev" = [
     "pytest~=9.2.0",
-    "Faker~=40.69.0",
+    "Faker~=40.83.0",
     "python-dotenv~=1.2.2",
-    "mypy~=2.4.0"
+    "mypy~=2.5.0"
 ]
 
 [project.urls]
